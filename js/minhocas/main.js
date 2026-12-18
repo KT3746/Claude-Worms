@@ -242,6 +242,19 @@ function aoMenu() {
   screens.menu();
 }
 
+// Placar de vitórias por equipe, guardado no aparelho entre as partidas.
+const CHAVE_VITORIAS = 'minhocas:vitorias';
+function registrarVitoria(nome) {
+  let placar = {};
+  try { placar = JSON.parse(localStorage.getItem(CHAVE_VITORIAS)) || {}; } catch { placar = {}; }
+  if (typeof placar !== 'object' || Array.isArray(placar)) placar = {};
+  if (nome) {
+    placar[nome] = (Number(placar[nome]) || 0) + 1;
+    try { localStorage.setItem(CHAVE_VITORIAS, JSON.stringify(placar)); } catch { /* sem armazenamento */ }
+  }
+  return placar;
+}
+
 function terminar() {
   const partida = estado.partida;
   estado.modo = 'fim';
@@ -258,6 +271,7 @@ function terminar() {
     semente: partida.estado.semente,
     times: partida.times,
     turnos: partida.turnos.turno,
+    vitorias: registrarVitoria(partida.estado.vencedor?.nome),
   });
 }
 

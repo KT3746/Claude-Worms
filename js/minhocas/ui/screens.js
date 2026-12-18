@@ -205,11 +205,12 @@ export function createScreens(root, actions) {
         linha.append(
           pino,
           el('span', 'placar-nome', time.nome),
-          el('span', 'placar-valor', `${vivas} de ${time.minhocas.length} viva(s)`),
+          el('span', 'placar-valor', `${vivas} de ${time.minhocas.length} viva(s) · 🏆 ${data.vitorias?.[time.nome] ?? 0}`),
         );
         placar.append(linha);
       }
       box.append(placar);
+      box.append(el('p', 'stats', '🏆 = vitórias de cada equipe neste aparelho'));
 
       const turnos = data.turnos + 1;
       box.append(el('p', 'stats',
