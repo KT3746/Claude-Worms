@@ -167,7 +167,10 @@ function desenharArma(ctx, estado, l) {
   ctx.textAlign = 'left';
   ctx.font = '700 14px system-ui, sans-serif';
   ctx.fillStyle = '#f2f5f8';
-  ctx.fillText(estado.arma.nome, x + 10, y + 5);
+  const resta = Number.isFinite(estado.arma.municao)
+    ? Math.max(0, estado.arma.municao - (estado.usos?.[`${estado.ativa?.equipe}:${estado.arma.id}`] ?? 0))
+    : null;
+  ctx.fillText(resta === null ? estado.arma.nome : `${estado.arma.nome} ×${resta}`, x + 10, y + 5);
 
   ctx.font = '500 10px system-ui, sans-serif';
   ctx.fillStyle = '#9fb0c0';

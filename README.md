@@ -1,7 +1,7 @@
 # Minhocas
 
 Artilharia por turnos no estilo *Worms*: equipes de minhocas de capacete, uma
-jogando por vez, com um arsenal de 15 armas e ferramentas — da bazuca à corda
+jogando por vez, com um arsenal de 16 armas e ferramentas — da bazuca à corda
 ninja — num cenário que se destrói a cada tiro, até sobrar uma equipe em pé.
 
 Mesma casca do Arqueiro: **HTML5 Canvas, ES modules, sem build, sem

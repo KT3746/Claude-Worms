@@ -12,7 +12,7 @@ import { sfx } from '../engine/audio.js';
 import { gerarTerreno } from './terrain-gen.js';
 import { createTerrain } from './terrain.js';
 import { createTurnMachine, FASE } from './turn.js';
-import { ARMAS, MINI_FRAGMENTO, BOMBA_AEREA, armaPorId, armaSeguinte } from './weapons.js';
+import { ARMAS, MINI_FRAGMENTO, BOMBA_AEREA, armaPorId, armaSeguinte, municaoRestante } from './weapons.js';
 import { createProjectile, atualizarProjetil, projetilParado, desenharProjetil } from './projectile.js';
 import { explosao } from './damage.js';
 import { GRAVIDADE, ARRASTO, interseccaoSegmentoCirculo } from './ballistics.js';
@@ -213,6 +213,7 @@ export function createMatch({
     subidasDeAgua: 0, // quantas vezes a maré já subiu — ver ACELERACAO_AGUA
     fimDeJogo: false,
     vencedor: null,
+    usos: {},       // "equipe:arma" -> vezes usadas, para armas de munição limitada
   };
 
   const COMBUSTIVEL_JETPACK = armaPorId('jetpack').combustivel;
@@ -708,6 +709,7 @@ export function createMatch({
     trocarArma(id) {
       if (!turnos.podeAtirar || estado.carregando || estado.corda) return;
       const nova = armaPorId(id);
+      if (municaoRestante(nova, estado.ativa?.equipe, estado.usos) <= 0) return;
       if (nova !== estado.arma) sfx.trocarArma();
       estado.arma = nova;
     },
@@ -718,7 +720,7 @@ export function createMatch({
       let proxima = estado.arma;
       do {
         proxima = armaSeguinte(proxima, direcao);
-      } while (proxima.oculta && proxima !== estado.arma);
+      } while ((proxima.oculta || municaoRestante(proxima, estado.ativa?.equipe, estado.usos) <= 0) && proxima !== estado.arma);
       if (proxima !== estado.arma) sfx.trocarArma();
       estado.arma = proxima;
     },
@@ -863,6 +865,12 @@ export function createMatch({
 
     estado.carregando = false;
     sfx.cargaParar();
+
+    if (municaoRestante(arma, w.equipe, estado.usos) <= 0) { estado.carga = 0; return; }
+    if (Number.isFinite(arma.municao)) {
+      const chave = `${w.equipe}:${arma.id}`;
+      estado.usos[chave] = (estado.usos[chave] ?? 0) + 1;
+    }
 
     if (arma.tipo === 'hitscan') {
       disparoHitscan(w, arma);

@@ -76,6 +76,23 @@ export const ARMAS = [
     dica: 'Explode em 5 pedaços menores.',
   },
   {
+    id: 'santa',
+    nome: 'Granada santa',
+    tipo: 'granada',
+    municao: 1,             // uma por equipe na partida inteira — ver `municaoRestante`
+    vento: false,
+    velocidadeMax: 15,      // pesada: não vai longe
+    raio: 4.4,
+    dano: 80,
+    impulso: 16,
+    pavio: 3,
+    restituicao: 0.15,      // quase não quica
+    atrito: 0.6,
+    encerraTurno: true,
+    miravel: true,
+    dica: 'Só uma por equipe. Estrago enorme: fique longe!',
+  },
+  {
     id: 'dinamite',
     nome: 'Dinamite',
     tipo: 'soltavel',
@@ -290,4 +307,13 @@ export function armaSeguinte(arma, direcao = 1) {
   const i = indiceDaArma(arma);
   const proximo = (i + direcao + ARMAS.length) % ARMAS.length;
   return ARMAS[proximo];
+}
+
+/**
+ * Quantas vezes a equipe ainda pode usar a arma nesta partida (Infinity para
+ * a maioria). `usos` é o mapa `"equipe:id" -> vezes usadas` guardado no estado.
+ */
+export function municaoRestante(arma, equipe, usos = {}) {
+  if (!Number.isFinite(arma.municao)) return Infinity;
+  return Math.max(0, arma.municao - (usos[`${equipe}:${arma.id}`] ?? 0));
 }

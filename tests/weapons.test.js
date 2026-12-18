@@ -154,3 +154,14 @@ test('o carrossel anda para trás simetricamente', () => {
 test('indiceDaArma bate com a posição real na tabela', () => {
   ARMAS.forEach((arma, i) => assert.equal(indiceDaArma(arma), i));
 });
+
+test('granada santa: uma por equipe, contada separadamente para cada equipe', async () => {
+  const { municaoRestante } = await import('../js/minhocas/weapons.js');
+  const santa = armaPorId('santa');
+  const usos = {};
+  assert.equal(municaoRestante(santa, 0, usos), 1);
+  usos['0:santa'] = 1;
+  assert.equal(municaoRestante(santa, 0, usos), 0);
+  assert.equal(municaoRestante(santa, 1, usos), 1, 'a outra equipe ainda tem a dela');
+  assert.equal(municaoRestante(armaPorId('bazuca'), 0, usos), Infinity);
+});
